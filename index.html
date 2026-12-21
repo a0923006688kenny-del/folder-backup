@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資料夾備份｜自動把重要資料夾備份到外接硬碟</title>
+<meta name="description" content="免費的 Windows 小工具：自動把重要的資料夾備份到外接硬碟。插上就備份，刪錯檔案也救得回來。">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root {
+    --blue: #2563eb; --blue-dark: #1d4ed8; --blue-soft: #eff6ff;
+    --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --bg: #f9fafb;
+    --warn: #b45309; --warn-soft: #fffbeb; --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: #fff; line-height: 1.75;
+    font-family: "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    font-size: 16px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  header.hero { background: linear-gradient(180deg, var(--blue-soft), #fff); padding: 56px 0 40px; text-align: center; }
+  .hero img { width: 88px; height: 88px; }
+  h1 { font-size: 34px; margin: 12px 0 4px; letter-spacing: 1px; }
+  .tagline { font-size: 18px; color: #374151; margin: 0 0 28px; }
+  .download {
+    display: inline-block; background: var(--blue); color: #fff; text-decoration: none;
+    font-size: 20px; font-weight: 700; padding: 14px 36px; border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, .25); white-space: nowrap;
+  }
+  .download:hover { background: var(--blue-dark); }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  section { padding: 36px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 24px; margin: 0 0 18px; }
+  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .feature { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .feature b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .feature span { color: #4b5563; font-size: 15px; }
+  ol.steps { padding-left: 0; list-style: none; counter-reset: s; margin: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding-left: 44px; margin-bottom: 18px; }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: 2px; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue); color: #fff; font-weight: 700; text-align: center; line-height: 30px; font-size: 15px;
+  }
+  kbd, .btnname { background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; padding: 0 6px; font-family: inherit; font-size: .95em; white-space: nowrap; }
+  .note { background: var(--warn-soft); border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 6px; color: #78350f; font-size: 15px; }
+  .tip { background: var(--blue-soft); border-left: 4px solid var(--blue); padding: 12px 16px; border-radius: 6px; font-size: 15px; }
+  pre.tree {
+    background: #111827; color: #e5e7eb; border-radius: 12px; padding: 18px 20px; overflow-x: auto;
+    font-family: "Cascadia Mono", Consolas, "Microsoft JhengHei UI", monospace; font-size: 15px; line-height: 1.8;
+  }
+  pre.tree .c { color: #93c5fd; }
+  details { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; background: #fff; }
+  details summary { font-weight: 700; cursor: pointer; }
+  details p { margin: 8px 0 0; color: #374151; }
+  footer { color: var(--muted); font-size: 14px; padding: 28px 0 48px; border-top: 1px solid var(--line); text-align: center; }
+
+  /* 示意圖 */
+  .figure { margin: 12px 0 4px; }
+  .figcap { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .mock { position: relative; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.15); max-width: 440px; font-family: "Segoe UI", "Microsoft JhengHei UI", sans-serif; }
+  .hl { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 4px; position: relative; }
+  .arrow { color: var(--red); font-weight: 700; font-size: 14px; margin-left: 8px; white-space: nowrap; }
+  /* Edge 下載面板 */
+  .edge { background: #fff; border: 1px solid #d1d5db; }
+  .edge .bar { background: #f3f3f3; padding: 8px 12px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #e5e5e5; }
+  .edge .row { display: flex; gap: 10px; padding: 12px; align-items: flex-start; font-size: 13px; }
+  .edge .ico { width: 28px; height: 28px; border-radius: 4px; background: #fde68a; flex: none; display: grid; place-items: center; font-size: 16px; }
+  .edge .warn { color: #a16207; }
+  .edge .menu { margin-left: auto; font-weight: 700; padding: 0 6px; }
+  .edge .pop { margin: 0 12px 12px auto; width: 170px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.1); }
+  .edge .pop div { padding: 6px 12px; }
+  /* SmartScreen */
+  .ss { background: #0f67b1; color: #fff; padding: 22px 24px 18px; }
+  .ss h4 { margin: 0 0 10px; font-size: 22px; font-weight: 400; }
+  .ss p { margin: 0 0 10px; font-size: 13px; line-height: 1.6; }
+  .ss .link { text-decoration: underline; font-size: 13px; display: inline-block; }
+  .ss .kv { font-size: 13px; margin: 10px 0 14px; }
+  .ss .btns { display: flex; justify-content: flex-end; gap: 10px; }
+  .ss .btns span { border: 2px solid #fff; padding: 4px 16px; font-size: 13px; }
+  .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 28px; }
+    .features, .figs { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <img src="icon.png" alt="資料夾備份圖示">
+    <h1>資料夾備份</h1>
+    <p class="tagline">自動把重要的資料夾備份到外接硬碟。<br>插上就備份，刪錯檔案也救得回來。</p>
+    <a class="download" href="https://github.com/a0923006688kenny-del/folder-backup/releases/download/v1.0.1/FolderBackup-Setup-1.0.1.exe">⬇ 下載 Windows 版</a>
+    <div class="meta">v1.0.1・43 MB・Windows 10／11（64 位元）・免費</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <h2>有什麼功能</h2>
+  <div class="features">
+    <div class="feature"><b>⏱ 自動備份</b><span>每 1 分鐘到每 6 小時備份一次，頻率自己選。硬碟一插上也會馬上補備份。</span></div>
+    <div class="feature"><b>📁 跟電腦上一模一樣</b><span>打開硬碟就直接看到你的資料夾，不用另外的軟體還原。</span></div>
+    <div class="feature"><b>↩ 刪錯、改錯救得回來</b><span>刪掉或修改過的檔案會先保留幾天，天數自己選（1～30 天）。</span></div>
+    <div class="feature"><b>🔌 隨時可以拔</b><span>備份到一半拔掉硬碟也不會壞檔，下次插上會自動接著做完。</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>安裝步驟</h2>
+  <ol class="steps">
+    <li>按上面的 <span class="btnname">⬇ 下載 Windows 版</span>。</li>
+    <li>
+      Edge 說「不常下載」時，點 <kbd>⋯</kbd> →「保留」，再點「顯示更多」→「仍要保留」。
+      <div class="figure">
+        <div class="mock edge" aria-label="Edge 下載警告示意圖">
+          <div class="bar">下載</div>
+          <div class="row">
+            <div class="ico">⚠</div>
+            <div>FolderBackup-Setup-1.0.1.exe<br><span class="warn">不常下載 FolderBackup-Setup-1.0.1.exe。請先確定您信任它再開啟。</span></div>
+            <div class="menu hl">⋯</div>
+          </div>
+          <div class="pop">
+            <div>🗑 刪除</div>
+            <div class="hl">✔ 保留<span class="arrow">← 點這裡</span></div>
+            <div>回報此檔案安全</div>
+          </div>
+        </div>
+        <div class="figcap">示意圖：實際畫面可能因 Edge 版本略有不同</div>
+      </div>
+    </li>
+    <li>
+      打開下載的檔案。出現藍色視窗時，點「其他資訊」→「仍要執行」。
+      <div class="figure figs">
+        <div class="mock ss" aria-label="SmartScreen 第一個畫面示意圖">
+          <h4>Windows 已保護您的電腦</h4>
+          <p>Microsoft Defender SmartScreen 已防止某個無法辨識的應用程式啟動。執行此應用程式可能會讓您的電腦暴露在風險之下。</p>
+          <span class="link hl">其他資訊</span><span class="arrow" style="color:#fecaca">← 先點這裡</span>
+          <div class="btns" style="margin-top:14px"><span>不要執行</span></div>
+        </div>
+        <div class="mock ss" aria-label="SmartScreen 第二個畫面示意圖">
+          <h4>Windows 已保護您的電腦</h4>
+          <div class="kv">應用程式：FolderBackup-Setup-1.0.1.exe<br>發行者：未知的發行者</div>
+          <div class="btns"><span class="hl" style="outline-color:#fecaca">仍要執行</span><span>不要執行</span></div>
+          <div class="arrow" style="color:#fecaca;text-align:right;margin-top:6px">↑ 再點這裡</div>
+        </div>
+      </div>
+      <div class="figcap">示意圖：左邊是第一個畫面，點「其他資訊」後會變成右邊</div>
+    </li>
+    <li>照畫面按「下一步」安裝完成後，螢幕右下角會出現程式圖示，設定視窗也會自動打開。</li>
+  </ol>
+  <p class="note"><b>為什麼會出現警告？</b>這是免費的個人小工具，沒有花錢買微軟的數位簽章，所以 Windows 會先提醒你。程式不需要系統管理員權限，也不會連上網路。</p>
+</section>
+
+<section>
+  <h2>第一次設定（約 1 分鐘）</h2>
+  <ol class="steps">
+    <li>選要備份的資料夾，可以選好幾個。</li>
+    <li>接上外接硬碟，選擇要把備份放在哪一顆。</li>
+    <li>按 <span class="btnname">儲存並開始備份</span>，完成。之後程式會在背景自動備份。</li>
+  </ol>
+  <p class="tip">不確定設定對不對？可以先按 <span class="btnname">先試跑看看</span>，它只會告訴你要複製多少檔案，不會真的動到任何東西。</p>
+</section>
+
+<section>
+  <h2>備份硬碟裡會長這樣</h2>
+<pre class="tree">外接硬碟
+├─ 你的資料夾                    <span class="c">← 跟電腦上一模一樣</span>
+└─ _最近更改檔案
+    ├─ 已刪除\2026-12-21 15-30\   <span class="c">← 那個時間刪掉的檔案</span>
+    └─ 舊版本\2026-12-21 15-30\   <span class="c">← 那個時間被改掉之前的舊檔</span></pre>
+  <p>要救回檔案時，直接從硬碟複製回電腦就好。「_最近更改檔案」裡的東西過了保留天數會自動清掉。</p>
+</section>
+
+<section>
+  <h2>建議幫硬碟加密</h2>
+  <p>備份硬碟裡都是重要資料，建議用 Windows 內建的 <b>BitLocker</b> 加密，硬碟遺失別人也打不開。程式的設定視窗會告訴你這顆硬碟有沒有加密，旁邊的「怎麼加密？」有一步一步的說明。</p>
+  <p class="note">家用版 Windows 不能設定加密，只能打開別人加密好的硬碟。另外，用 BitLocker 加密的硬碟 Mac 打不開。</p>
+</section>
+
+<section>
+  <h2>常見問題</h2>
+  <details><summary>會不會刪掉我電腦上的檔案？</summary><p>不會。程式只會讀取你選的資料夾，只會寫入外接硬碟。</p></details>
+  <details><summary>外接硬碟上原本的檔案會被蓋掉嗎？</summary><p>不會。如果硬碟上已經有同名的資料夾，程式會自動改用別的名稱，例如「文件 (2)」。</p></details>
+  <details><summary>電腦上刪掉的檔案，備份裡也會不見嗎？</summary><p>會先移到「_最近更改檔案 → 已刪除」，保留你設定的天數（預設 3 天），這段時間內都救得回來。</p></details>
+  <details><summary>硬碟沒接上的時候怎麼辦？</summary><p>不用管它。程式會等你下次接上硬碟，自動把這段時間的變動補備份。</p></details>
+  <details><summary>Mac 可以用嗎？</summary><p>這個版本只支援 Windows。</p></details>
+  <details><summary>怎麼解除安裝？</summary><p>開始功能表 →「資料夾備份」→「解除安裝」。硬碟上已經備份的檔案會保留，不會被刪除。</p></details>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>使用聲明</b>：本程式免費提供，不提供任何保證。重要資料建議另外多備份一份。</p>
+  </div>
+</footer>
+
+</body>
+</html>
